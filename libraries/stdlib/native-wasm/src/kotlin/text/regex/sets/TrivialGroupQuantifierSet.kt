@@ -41,7 +41,10 @@ internal class TrivialGroupQuantifierSet private constructor(
     override fun matches(startIndex: Int, testString: CharSequence, matchResult: MatchResultImpl): Int {
         var index = startIndex
         val matches = mutableListOf<Int>()
-        val groups = mutableListOf<Pair<Int, Int>>()
+        val groups = mutableListOf<Pair<Int, Int>>().apply {
+            // Add a default boundaries to reset boundaries when rolling back matches
+            add(-1 to -1)
+        }
 
         // Process occurrences between 0 and max.
         while (max == Quantifier.INF || matches.size < max) {
@@ -74,6 +77,8 @@ internal class TrivialGroupQuantifierSet private constructor(
             index = nextIndex
         }
 
+        // Pop the last matched group's boundaries, they are already captured by the match result
+        groups.removeLast()
         // Roll back if the next node doesn't match the remaining string.
         while (matches.size > min) {
             val nextIndex = next.matches(index, testString, matchResult)
