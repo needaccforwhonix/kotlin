@@ -4,12 +4,12 @@ class Outer<O>(val x: O) {
     inner class Inner<I>(val y: I) {
         inline fun <R> test(r: R) = object {
             fun run(): R {
-                class LocalClass() {
+                class LocalClass<A, B>() {
                     fun foo(): R = r
                     fun bar(): I = y
                     fun baz(): O = x
                 }
-                return LocalClass().foo()
+                return LocalClass<O, String>().foo()
             }
         }
 
