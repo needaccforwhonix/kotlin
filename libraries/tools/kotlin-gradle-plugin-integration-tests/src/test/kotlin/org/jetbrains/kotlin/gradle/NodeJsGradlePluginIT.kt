@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsPlugin
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmExtension
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
+import org.jetbrains.kotlin.gradle.util.isTeamCityRun
 import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.DisplayName
@@ -184,14 +185,27 @@ class NodeJsGradlePluginIT : KGPBaseTest() {
                     .set(project.projectDir.resolve("mocked-bin/npm").absolutePath)
             }
 
-            // `node` from PATH has no bundled npm-cli.js next to it, so `npm` from `legacyPackageManagerEnvironment`
-            build(
-                ":kotlinNpmInstall",
-                "-Pkotlin.js.nodeJsToolchainMode=preinstalled",
-            ) {
-                assertTasksSkipped(":kotlinNodeJsSetup")
-                assertTasksExecuted(":kotlinNpmInstall")
-                assertFileInProjectExists("build/js/node_modules/is-number/package.json")
+            if (isTeamCityRun) {
+                //TODO KT-92338 TeamCity agents have no pre-installed Node.js on PATH, so it cannot be detected
+                buildAndFail(
+                    ":kotlinNpmInstall",
+                    "-Pkotlin.js.nodeJsToolchainMode=preinstalled",
+                ) {
+                    assertOutputContains(
+                        "Cannot run 'node' to detect the pre-installed Node.js. " +
+                                "Make sure Node.js is installed and available on the PATH."
+                    )
+                }
+            } else {
+                // `node` from PATH has no bundled npm-cli.js next to it, so `npm` from `legacyPackageManagerEnvironment`
+                build(
+                    ":kotlinNpmInstall",
+                    "-Pkotlin.js.nodeJsToolchainMode=preinstalled",
+                ) {
+                    assertTasksSkipped(":kotlinNodeJsSetup")
+                    assertTasksExecuted(":kotlinNpmInstall")
+                    assertFileInProjectExists("build/js/node_modules/is-number/package.json")
+                }
             }
         }
     }
