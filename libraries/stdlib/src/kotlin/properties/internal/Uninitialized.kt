@@ -5,6 +5,8 @@
 
 package kotlin.properties.internal
 
+import kotlin.internal.UsedFromCompilerGeneratedCode
+
 /**
  * A sentinel value representing an uninitialized `lateinit val` property state.
  *
@@ -18,6 +20,7 @@ package kotlin.properties.internal
  */
 @PublishedApi
 @SinceKotlin("2.5")
+@UsedFromCompilerGeneratedCode
 internal object UNINITIALIZED : Serializable {
     private const val serialVersionUID: Long = 0L
 
