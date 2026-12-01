@@ -142,6 +142,7 @@ object FirEqualityCompatibilityChecker : FirEqualityOperatorCallChecker(MppCheck
         }
     }
 
+    context(context: CheckerContext)
     private fun getInapplicabilityFor(l: TypeInfo, r: TypeInfo): Applicability {
         val isNonEmptyIntersectionInK1 = isCaseMissedByK1Intersector(l, r)
         val isOneEnum = l.isEnumClass || r.isEnumClass

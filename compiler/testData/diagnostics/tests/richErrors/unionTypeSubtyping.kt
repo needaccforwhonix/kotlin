@@ -20,8 +20,8 @@ fun test() {
     a = <!NULL_FOR_NONNULL_TYPE!>null<!>
     a <!ASSIGNMENT_TYPE_MISMATCH!>=<!> null as CharSequence?
     a <!ASSIGNMENT_TYPE_MISMATCH!>=<!> null as String?
-    a <!ASSIGNMENT_TYPE_MISMATCH!>=<!> null as Foo?
-    a <!ASSIGNMENT_TYPE_MISMATCH!>=<!> null as Bar?
+    a <!ASSIGNMENT_TYPE_MISMATCH!>=<!> null <!UNSAFE_CAST_RELYING_ON_NULL!>as<!> Foo?
+    a <!ASSIGNMENT_TYPE_MISMATCH!>=<!> null <!UNSAFE_CAST_RELYING_ON_NULL!>as<!> Bar?
     a = <!ASSIGNMENT_TYPE_MISMATCH!>Foo<!>()
     a = <!ASSIGNMENT_TYPE_MISMATCH!>Bar<!>()
 
@@ -35,8 +35,8 @@ fun test() {
     b = <!NULL_FOR_NONNULL_TYPE!>null<!>
     b <!ASSIGNMENT_TYPE_MISMATCH!>=<!> null as CharSequence?
     b <!ASSIGNMENT_TYPE_MISMATCH!>=<!> null as String?
-    b <!ASSIGNMENT_TYPE_MISMATCH!>=<!> null as Foo?
-    b <!ASSIGNMENT_TYPE_MISMATCH!>=<!> null as Bar?
+    b <!ASSIGNMENT_TYPE_MISMATCH!>=<!> null <!UNSAFE_CAST_RELYING_ON_NULL!>as<!> Foo?
+    b <!ASSIGNMENT_TYPE_MISMATCH!>=<!> null <!UNSAFE_CAST_RELYING_ON_NULL!>as<!> Bar?
     b = Foo()
     b = <!ASSIGNMENT_TYPE_MISMATCH!>Bar<!>()
 
@@ -50,8 +50,8 @@ fun test() {
     c = <!NULL_FOR_NONNULL_TYPE!>null<!>
     c <!ASSIGNMENT_TYPE_MISMATCH!>=<!> null as CharSequence?
     c <!ASSIGNMENT_TYPE_MISMATCH!>=<!> null as String?
-    c <!ASSIGNMENT_TYPE_MISMATCH!>=<!> null as Foo?
-    c <!ASSIGNMENT_TYPE_MISMATCH!>=<!> null as Bar?
+    c <!ASSIGNMENT_TYPE_MISMATCH!>=<!> null <!UNSAFE_CAST_RELYING_ON_NULL!>as<!> Foo?
+    c <!ASSIGNMENT_TYPE_MISMATCH!>=<!> null <!UNSAFE_CAST_RELYING_ON_NULL!>as<!> Bar?
     c = Foo()
     c = Bar()
 
@@ -65,8 +65,8 @@ fun test() {
     d = null
     d = null as CharSequence?
     d = null as String?
-    d = null as Foo?
-    d = null as Bar?
+    d = null <!UNSAFE_CAST_RELYING_ON_NULL!>as<!> Foo?
+    d = null <!UNSAFE_CAST_RELYING_ON_NULL!>as<!> Bar?
     d = Foo()
     d = Bar()
 
@@ -80,8 +80,8 @@ fun test() {
     e = <!NULL_FOR_NONNULL_TYPE!>null<!>
     e <!ASSIGNMENT_TYPE_MISMATCH!>=<!> null as CharSequence?
     e <!ASSIGNMENT_TYPE_MISMATCH!>=<!> null as String?
-    e <!ASSIGNMENT_TYPE_MISMATCH!>=<!> null as Foo?
-    e <!ASSIGNMENT_TYPE_MISMATCH!>=<!> null as Bar?
+    e <!ASSIGNMENT_TYPE_MISMATCH!>=<!> null <!UNSAFE_CAST_RELYING_ON_NULL!>as<!> Foo?
+    e <!ASSIGNMENT_TYPE_MISMATCH!>=<!> null <!UNSAFE_CAST_RELYING_ON_NULL!>as<!> Bar?
     e = Foo()
     e = Bar()
 
@@ -95,8 +95,8 @@ fun test() {
     f = null
     f <!ASSIGNMENT_TYPE_MISMATCH!>=<!> null as CharSequence?
     f <!ASSIGNMENT_TYPE_MISMATCH!>=<!> null as String?
-    f = null as Foo?
-    f = null as Bar?
+    f = null <!UNSAFE_CAST_RELYING_ON_NULL!>as<!> Foo?
+    f = null <!UNSAFE_CAST_RELYING_ON_NULL!>as<!> Bar?
     f = Foo()
     f = Bar()
 }

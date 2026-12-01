@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.firPlatformSpecificCastChecker
 import org.jetbrains.kotlin.fir.isDisabled
 import org.jetbrains.kotlin.fir.isEnabled
 import org.jetbrains.kotlin.fir.isPrimitiveNumberOrUnsignedNumberType
+import org.jetbrains.kotlin.fir.leastUpperBound
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.types.*
 
@@ -37,11 +38,6 @@ object FirCastOperatorsChecker : FirTypeOperatorCallChecker(MppCheckerKind.Commo
         }
 
         val rUserType = expression.conversionTypeRef.coneType.finalApproximationOrSelf()
-
-        // TODO(KT-91989) implement proper checks for union types
-        if (l.originalType is ConeUnionType || r is ConeUnionType) {
-            return
-        }
 
         when (val it = context.session.firPlatformSpecificCastChecker.runApplicabilityCheck(expression, l.originalType, r, this)) {
             Applicability.APPLICABLE -> {}
@@ -108,13 +104,14 @@ object FirCastOperatorsChecker : FirTypeOperatorCallChecker(MppCheckerKind.Commo
     }
 
     context(context: CheckerContext)
-    private fun checkCastErased(l: TypeInfo, r: TypeInfo): Applicability = when {
-        !(context.isContractBody
-                && LanguageFeature.AllowCheckForErasedTypesInContracts.isEnabled()
-                ) && isCastErased(l.directType, r.directType) -> {
-            Applicability.CAST_ERASED
+    private fun checkCastErased(l: TypeInfo, r: TypeInfo): Applicability {
+        val isCastErased = !(context.isContractBody && LanguageFeature.AllowCheckForErasedTypesInContracts.isEnabled())
+                && alignDisjointComponents(l.directType, r.directType).any { isCastErased(it.first, it.second) }
+
+        return when {
+            isCastErased -> Applicability.CAST_ERASED
+            else -> Applicability.APPLICABLE
         }
-        else -> Applicability.APPLICABLE
     }
 
     context(context: CheckerContext)
