@@ -91,15 +91,15 @@ public actual constructor(initialCapacity: Int) : MutableList<E>, RandomAccess, 
      *
      * The iteration order of elements in the created list is the same as in the specified collection.
      */
-    public actual constructor(elements: Collection<E>) : this(0) {
-        @Suppress("UNCHECKED_CAST")
-        backing = if (elements is AbstractCollection) {
-            @Suppress("INVISIBLE_REFERENCE")
-            elements.toArray()
+    public actual constructor(elements: Collection<E>) : this(arrayListInitialCapacityFor(elements)) {
+        val backingArray = arrayListBackingArrayOrNull(elements)
+
+        if (backingArray != null) {
+            backing = backingArray
+            length = backingArray.size
         } else {
-            collectionToArray(elements)
-        } as Array<E>
-        length = backing.size
+            addAll(elements)
+        }
     }
 
     @PublishedApi
@@ -753,3 +753,18 @@ private fun <T> Array<T>.subarrayContentEquals(offset: Int, length: Int, other: 
     }
     return true
 }
+
+/**
+ * Platform-dependent helper for the [ArrayList] constructor accepting a [Collection].
+ *
+ * Returns the capacity to pass to the [ArrayList] constructor before copying [collection]
+ */
+internal expect inline fun arrayListInitialCapacityFor(collection: Collection<*>): Int
+
+/**
+ * Platform-dependent helper for the [ArrayList] constructor accepting a [Collection].
+ *
+ * Returns a backing array that can be adopted directly by a new [ArrayList], or `null` if the constructor should fall back to
+ * [ArrayList.addAll].
+ */
+internal expect inline fun <E> arrayListBackingArrayOrNull(collection: Collection<E>): Array<E>?
