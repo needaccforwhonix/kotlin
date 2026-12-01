@@ -58,6 +58,10 @@ fun main(args: Array<String>) {
                 modelForDirectoryBasedTest("protoComparison", "unchanged", extension = null, excludeParentDirs = true)
                 modelForDirectoryBasedTest("protoComparison", "jvmOnly", extension = null, excludeParentDirs = true)
             }
+
+            testClass<AbstractJvmLookupTrackerTest> {
+                modelForDirectoryBasedTest("lookupTracker", "jvm", extension = null, recursive = false)
+            }
             //TODO: write a proper multiplatform test runner KT-63183
         }
     }
