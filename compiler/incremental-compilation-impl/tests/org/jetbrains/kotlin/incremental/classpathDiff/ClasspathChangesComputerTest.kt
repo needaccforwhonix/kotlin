@@ -25,7 +25,7 @@ import java.io.File
 import kotlin.test.fail
 
 private val testDataDir =
-    ForTestCompileRuntime.transformTestDataPath("compiler/incremental-compilation-impl/testData/org/jetbrains/kotlin/incremental/classpathDiff/ClasspathChangesComputerTest")
+    ForTestCompileRuntime.transformTestDataPath("compiler/incremental-compilation-impl/testData/classpathDiff/ClasspathChangesComputerTest")
 
 abstract class ClasspathChangesComputerTest : ClasspathSnapshotTestCommon() {
 

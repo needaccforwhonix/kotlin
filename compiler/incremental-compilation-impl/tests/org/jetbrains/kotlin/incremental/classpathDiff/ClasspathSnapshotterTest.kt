@@ -27,7 +27,7 @@ import java.util.jar.JarOutputStream
 import java.util.jar.Manifest
 
 private val testDataDir =
-    ForTestCompileRuntime.transformTestDataPath("compiler/incremental-compilation-impl/testData/org/jetbrains/kotlin/incremental/classpathDiff/ClasspathSnapshotterTest")
+    ForTestCompileRuntime.transformTestDataPath("compiler/incremental-compilation-impl/testData/classpathDiff/ClasspathSnapshotterTest")
 
 class KotlinOnlyClasspathSnapshotterTest : ClasspathSnapshotTestCommon() {
 

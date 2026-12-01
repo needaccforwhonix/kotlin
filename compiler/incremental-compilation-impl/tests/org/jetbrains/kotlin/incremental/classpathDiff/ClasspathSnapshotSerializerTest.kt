@@ -19,7 +19,7 @@ internal abstract class ClasspathSnapshotSerializerTest : ClasspathSnapshotTestC
 
     companion object {
         val testDataDir =
-            ForTestCompileRuntime.transformTestDataPath("compiler/incremental-compilation-impl/testData/org/jetbrains/kotlin/incremental/classpathDiff/ClasspathSnapshotterTest")
+            ForTestCompileRuntime.transformTestDataPath("compiler/incremental-compilation-impl/testData/classpathDiff/ClasspathSnapshotterTest")
     }
 
     protected abstract val originalSnapshot: ClassSnapshot

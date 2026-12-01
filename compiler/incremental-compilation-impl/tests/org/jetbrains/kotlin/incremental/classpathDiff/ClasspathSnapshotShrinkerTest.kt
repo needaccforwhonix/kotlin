@@ -13,10 +13,10 @@ import org.junit.jupiter.api.Test
 import java.io.File
 
 private val testDataDir =
-    ForTestCompileRuntime.transformTestDataPath("compiler/incremental-compilation-impl/testData/org/jetbrains/kotlin/incremental/classpathDiff/ClasspathChangesComputerTest")
+    ForTestCompileRuntime.transformTestDataPath("compiler/incremental-compilation-impl/testData/classpathDiff/ClasspathChangesComputerTest")
 
 private val snapshotterTestDataDir =
-    ForTestCompileRuntime.transformTestDataPath("compiler/incremental-compilation-impl/testData/org/jetbrains/kotlin/incremental/classpathDiff/ClasspathSnapshotterTest")
+    ForTestCompileRuntime.transformTestDataPath("compiler/incremental-compilation-impl/testData/classpathDiff/ClasspathSnapshotterTest")
 
 class ClasspathSnapshotShrinkerTest : ClasspathSnapshotTestCommon() {
 
