@@ -39,11 +39,16 @@ internal class TrivialGroupQuantifierSet private constructor(
     val max: Int get() = quantifier.max
 
     override fun matches(startIndex: Int, testString: CharSequence, matchResult: MatchResultImpl): Int {
+        val originalBoundaries = if (groupIdx != -1) {
+            matchResult.getStart(groupIdx) to matchResult.getEnd(groupIdx)
+        } else {
+            -1 to -1
+        }
         var index = startIndex
         val matches = mutableListOf<Int>()
         val groups = mutableListOf<Pair<Int, Int>>().apply {
-            // Add a default boundaries to reset boundaries when rolling back matches
-            add(-1 to -1)
+            // Add a default to reset boundaries when rolling back matches
+            add(originalBoundaries)
         }
 
         // Process occurrences between 0 and max.
@@ -89,12 +94,13 @@ internal class TrivialGroupQuantifierSet private constructor(
             if (groupIdx != -1) {
                 // We're handling a capturing group, let's restore its boundaries to a previous match.
                 val [groupStartIndex, groupEndIndex] = groups.removeLast()
-                matchResult.setStart(groupIdx, groupStartIndex)
-                matchResult.setEnd(groupIdx, groupEndIndex)
+                matchResult.updateGroup(groupIdx, groupStartIndex, groupEndIndex)
             }
         }
 
-        return next.matches(index, testString, matchResult)
+        val result = next.matches(index, testString, matchResult)
+        if (result < 0 && groupIdx != -1) matchResult.updateGroup(groupIdx, originalBoundaries.first, originalBoundaries.second)
+        return result
     }
 
     override fun toString(): String {

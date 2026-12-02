@@ -5,43 +5,45 @@
 
 package test.text.harmony_regex
 
+import kotlin.test.ExperimentalKotlinTestApi
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 
 class TrivialGroupQuantifierSetTest {
+    private fun assertGroupValues(regex: Regex, input: String, vararg groups: Pair<Int, String>) {
+        val match = regex.matchEntire(input)
+        assertNotNull(match, "Failed to match $input")
+        for ([idx, value] in groups) {
+            @OptIn(ExperimentalKotlinTestApi::class)
+            assertEquals(value, match.groupValues[idx]) {
+                "Given the input \"$input\", group $idx's value should be \"$value\""
+            }
+        }
+    }
+
     @Test
     fun kt92049() {
         val regex = Regex("(a)?a")
-        val match = regex.matchEntire("a")
-        assertNotNull(match)
-        assertNull(match.groups[1])
+        assertGroupValues(regex, "a", 1 to "")
     }
 
     @Test
     fun testRollback() {
-        val regex = Regex("([abc])*bc")
-        val input = "abc"
-        val m = regex.matchEntire(input)
-        assertNotNull(m)
-        assertEquals("a", m.groupValues[1])
+        assertGroupValues(Regex("([abc])*bc"), "abc", 1 to "a")
+        assertGroupValues(Regex("(([ab])*)+(bbb)"), "aabbb", 2 to "a", 3 to "bbb")
+        assertGroupValues(Regex("(([ab]){2})+(bbb)"), "aabbb", 2 to "a", 3 to "bbb")
     }
 
     @Test
     fun testCapture() {
         val regex = Regex("([abc])*d")
-        val m = regex.matchEntire("cbaabcbd")
-        assertNotNull(m)
-        assertEquals("b", m.groupValues[1])
+        assertGroupValues(regex, "cbaabcbd", 1 to "b")
     }
 
     @Test
     fun testBoundedGroups() {
         val regex = Regex("([abc]){2,}(aa)")
-        val m = regex.matchEntire("baaa")
-        assertNotNull(m)
-        assertEquals("a", m.groupValues[1])
-        assertEquals("aa", m.groupValues[2])
+        assertGroupValues(regex, "baaa", 1 to "a", 2 to "aa")
     }
 }
