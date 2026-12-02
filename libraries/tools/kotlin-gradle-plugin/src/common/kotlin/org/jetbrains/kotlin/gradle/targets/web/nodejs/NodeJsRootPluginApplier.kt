@@ -383,6 +383,10 @@ internal fun NodeJsEnvironmentTask.configureNodeJsEnvironmentTasks(
     nodeJsRoot: BaseNodeJsRootExtension,
     nodeJs: BaseNodeJsEnvSpec,
 ) {
+    nodeJsRequest
+        .value(project.requestDefaultNodeJs())
+        .disallowChanges()
+
     val diagnosticsCollector = project.kotlinToolingDiagnosticsCollectorProvider
     val diagnosticsContext = project.toolingDiagnosticsContext
     val environments = nodeJsToolchainService.resolvePackageManagerEnvironment(
