@@ -7,9 +7,10 @@ package org.jetbrains.kotlin.ir.inline
 
 import org.jetbrains.kotlin.ir.declarations.IrFunction
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind
-import org.jetbrains.kotlin.ir.declarations.IrTypeParametersContainer
+import org.jetbrains.kotlin.ir.declarations.IrTypeParameter
 import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.expressions.IrClassReference
+import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
 import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.types.*
@@ -26,9 +27,15 @@ import org.jetbrains.kotlin.ir.visitors.acceptVoid
  *   1. The type parameter symbol exists in the map, but the value is null => ERASE the type.
  *   2. The type parameter symbol exists in the map, and there is a non-null value => SUBSTITUTE the type.
  *   3. The type parameter symbol does not exist in the map => LEAVE_AS_IS.
+ *
+ * @property outerScopeParameters
+ * A set of type parameters that lie outside inline function.
+ * These parameters must be removed from the type of local class that is declared inside inline function.
+ * See `typeParameterRemoverInLocalClasses` for details.
  */
 internal class InlineFunctionBodyPreprocessor(
     val typeArguments: Map<IrTypeParameterSymbol, IrType?>,
+    val outerScopeParameters: Set<IrTypeParameterSymbol>,
 ) {
     @Suppress("UNCHECKED_CAST")
     private val parametersToSubstitute: Map<IrTypeParameterSymbol, IrType> =
@@ -88,14 +95,18 @@ internal class InlineFunctionBodyPreprocessor(
      * We remove these out of scope type parameters of a type with this substitutor.
      */
     private val typeParameterRemoverInLocalClasses: AbstractIrTypeSubstitutor = object : AbstractIrTypeSubstitutor() {
+        private val cache: MutableMap<IrClassSymbol, List<IrTypeParameter>> = mutableMapOf()
+
         override fun substitute(type: IrType): IrType {
             if (type !is IrSimpleType) return type
             if (symbolRemapper.getReferencedClassifier(type.classifier) == type.classifier) return type
-            val classTypeParametersSize = (type.classifier.owner as? IrTypeParametersContainer)?.typeParameters?.size ?: 0
 
-            val newArgs = type.arguments
-                .filterIndexed { index, arg -> index < classTypeParametersSize || arg is IrSimpleType && arg.classifier !in typeArguments.keys }
-                .map { arg -> arg.typeOrNull?.let { substitute(it) } ?: arg }
+            val localClass = type.classifier as? IrClassSymbol ?: return type
+
+            val typeParameters = cache.getOrPut(localClass) { extractTypeParameters(localClass.owner) }
+            val newArgs = typeParameters.zip(type.arguments)
+                .filter { [typeParameter, _] -> typeParameter.symbol !in outerScopeParameters }
+                .map { [_, arg] -> arg.typeOrNull?.let { substitute(it) } ?: arg }
             return type.toBuilder().apply { arguments = newArgs }.buildSimpleType()
         }
     }
