@@ -74,13 +74,13 @@ internal class NoBundleConfigurator(
                 if (mode != KotlinJsBinaryMode.PRODUCTION) return@configureEach
 
                 val importMapDistTaskHolder = project.registerTask<KotlinImportMapGenerateTask>(npmProject.generateImportMapDistTaskName) {
-                    it.nodeModulesDirectory.set(npmProject.nodeModulesDir)
+                    it.nodeModulesDirectory.convention(npmProject.nodeModulesDir)
                     it.rootDirectory.set(project.rootDir)
                     it.installArtifacts.from(nodeJsRoot.npmInstallTaskProvider.map { it.additionalFiles })
-                    it.inputDirectory.set(npmProject.dir)
+                    it.inputDirectory.convention(npmProject.dir)
                     it.dependsOn(binary.linkSyncTask)
-                    it.importMapFile.set(project.layout.buildDirectory.file("kotlin/${it.name}/importmap.json"))
-                    it.importMapLoaderFile.set(project.layout.buildDirectory.file("kotlin/${it.name}/importmap-loader.js"))
+                    it.importMapFile.convention(project.layout.buildDirectory.file("kotlin/${it.name}/importmap.json"))
+                    it.importMapLoaderFile.convention(project.layout.buildDirectory.file("kotlin/${it.name}/importmap-loader.js"))
                     it.flattenPaths.set(true)
                     it.pathPrefix.set("./$VENDORS_FOLDER")
                     it.getIsWindows.set(nodeJs.env.map { it.isWindows })
