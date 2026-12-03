@@ -73,7 +73,7 @@ class CachedLibraries(
         protected abstract fun computeSerializedEagerInitializedFiles(): List<SerializedEagerInitializedFile>
         protected abstract fun computeSerializedTrivialGetters(): List<SerializedTrivialGetter>
         protected abstract fun computeSerializedObjCAdapters(): List<SerializedObjCAdapter>
-        protected abstract fun computeSerializedClassHierarchy(): List<SerializedClassHierarchy>
+        protected abstract fun computeSerializedClassHierarchy(): List<SerializedClassHierarchyRecord>
 
         protected fun Kind.toCompilerOutputKind(): CompilerOutputKind = when (this) {
             Kind.DYNAMIC -> CompilerOutputKind.DYNAMIC_CACHE
@@ -149,7 +149,7 @@ class CachedLibraries(
                 ObjCAdapterSerializer.deserializeTo(file.readBytes(), it)
             }
 
-            override fun computeSerializedClassHierarchy() = mutableListOf<SerializedClassHierarchy>().also {
+            override fun computeSerializedClassHierarchy() = mutableListOf<SerializedClassHierarchyRecord>().also {
                 val directory = Path(path).absolute().parent.parent
                 val file = directory.resolve(PER_FILE_CACHE_IR_LEVEL_DIR_NAME).resolve(CLASS_HIERARCHY_FILE_NAME)
                 ClassHierarchySerializer.deserializeTo(file.readBytes(), it)
@@ -222,7 +222,7 @@ class CachedLibraries(
                 }
             }
 
-            override fun computeSerializedClassHierarchy() = mutableListOf<SerializedClassHierarchy>().also {
+            override fun computeSerializedClassHierarchy() = mutableListOf<SerializedClassHierarchyRecord>().also {
                 existingFileDirs.forEach { fileDir ->
                     val file = fileDir.resolve(PER_FILE_CACHE_IR_LEVEL_DIR_NAME).resolve(CLASS_HIERARCHY_FILE_NAME)
                     ClassHierarchySerializer.deserializeTo(file.readBytes(), it)

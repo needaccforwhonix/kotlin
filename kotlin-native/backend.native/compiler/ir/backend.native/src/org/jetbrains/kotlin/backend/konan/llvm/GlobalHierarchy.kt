@@ -16,7 +16,7 @@ import org.jetbrains.kotlin.ir.util.isInterface
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
-import org.jetbrains.kotlin.backend.konan.serialization.SerializedClassHierarchy
+import org.jetbrains.kotlin.backend.konan.serialization.SerializedClassHierarchyRecord
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.objcinterop.isExternalObjCClass
 
@@ -24,7 +24,7 @@ internal val IrClass.needsInterfaceLookupTable: Boolean
     get() = !isInterface && !isAbstract() && !isObjCClass()
 
 
-internal fun IrClass.buildClassHierarchyRecord(context: NativeBackendContext) = SerializedClassHierarchy(
+internal fun IrClass.buildClassHierarchyRecord(context: NativeBackendContext) = SerializedClassHierarchyRecord(
         className = crossModuleName(),
         isInterface = isInterface,
         superClassName = getSuperClassNotAny()
@@ -38,8 +38,8 @@ internal fun IrClass.buildClassHierarchyRecord(context: NativeBackendContext) = 
 )
 
 /** The hierarchy piece contributed by [this] element, including the classes declared inside function bodies. */
-internal fun IrModuleFragment.buildClassHierarchyRecords(context: NativeBackendContext): List<SerializedClassHierarchy> {
-    val records = mutableListOf<SerializedClassHierarchy>()
+internal fun IrModuleFragment.buildClassHierarchyRecords(context: NativeBackendContext): List<SerializedClassHierarchyRecord> {
+    val records = mutableListOf<SerializedClassHierarchyRecord>()
 
     acceptVoid(object : IrVisitorVoid() {
         override fun visitElement(element: IrElement) {

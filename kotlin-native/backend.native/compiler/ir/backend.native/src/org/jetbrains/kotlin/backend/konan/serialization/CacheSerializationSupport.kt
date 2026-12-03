@@ -705,7 +705,7 @@ object CacheMetadataSerializer {
 }
 
 /** A single class or interface of the hierarchy piece a compilation contributes to its cache. */
-data class SerializedClassHierarchy(
+data class SerializedClassHierarchyRecord(
         val className: String,
         val isInterface: Boolean,
         /** `null` for interfaces and for the direct children of `Any`: `Any` is never recorded as a superclass. */
@@ -717,7 +717,7 @@ data class SerializedClassHierarchy(
 )
 
 internal object ClassHierarchySerializer {
-    fun serialize(records: List<SerializedClassHierarchy>): ByteArray {
+    fun serialize(records: List<SerializedClassHierarchyRecord>): ByteArray {
         val stringTable = buildStringTable {
             records.forEach { record ->
                 +record.className
@@ -739,7 +739,7 @@ internal object ClassHierarchySerializer {
         return stream.buf
     }
 
-    fun deserializeTo(data: ByteArray, result: MutableList<SerializedClassHierarchy>) {
+    fun deserializeTo(data: ByteArray, result: MutableList<SerializedClassHierarchyRecord>) {
         val stream = ByteArrayStream(data)
         val stringTable = StringTable.deserialize(stream)
         while (stream.hasData()) {
@@ -749,7 +749,7 @@ internal object ClassHierarchySerializer {
             val interfaceNames = stream.readIntArray().map { stringTable[it] }
             val interfaceVTableSize = stream.readInt()
             val hasInterfaceLookupTable = stream.readInt() != 0
-            result.add(SerializedClassHierarchy(
+            result.add(SerializedClassHierarchyRecord(
                     className = className,
                     isInterface = isInterface,
                     superClassName = if (superClassIndex == INVALID_INDEX) null else stringTable[superClassIndex],
