@@ -384,7 +384,7 @@ internal fun NodeJsEnvironmentTask.configureNodeJsEnvironmentTasks(
     nodeJs: BaseNodeJsEnvSpec,
 ) {
     nodeJsRequest
-        .value(project.requestDefaultNodeJs())
+        .convention(project.requestDefaultNodeJs())
         .disallowChanges()
 
     val diagnosticsCollector = project.kotlinToolingDiagnosticsCollectorProvider
