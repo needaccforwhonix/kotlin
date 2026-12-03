@@ -81,9 +81,9 @@ internal class NoBundleConfigurator(
                     it.dependsOn(binary.linkSyncTask)
                     it.importMapFile.convention(project.layout.buildDirectory.file("kotlin/${it.name}/importmap.json"))
                     it.importMapLoaderFile.convention(project.layout.buildDirectory.file("kotlin/${it.name}/importmap-loader.js"))
-                    it.flattenPaths.set(true)
-                    it.pathPrefix.set("./$VENDORS_FOLDER")
-                    it.getIsWindows.set(nodeJs.env.map { it.isWindows })
+                    it.flattenPaths.convention(true)
+                    it.pathPrefix.convention("./$VENDORS_FOLDER")
+                    it.getIsWindows.value(nodeJs.env.map { it.isWindows }).disallowChanges()
                 }
 
                 val distributionTask = subTarget.registerSubTargetTask<DistributionWithImportMapTask>(
