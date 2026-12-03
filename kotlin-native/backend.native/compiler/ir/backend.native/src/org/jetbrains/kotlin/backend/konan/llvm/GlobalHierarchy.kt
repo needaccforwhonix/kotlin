@@ -8,18 +8,17 @@ package org.jetbrains.kotlin.backend.konan.llvm
 import org.jetbrains.kotlin.backend.konan.NativeBackendContext
 import org.jetbrains.kotlin.backend.konan.ir.getSuperClassNotAny
 import org.jetbrains.kotlin.backend.konan.ir.isAbstract
-import org.jetbrains.kotlin.backend.konan.ir.superClasses
-import org.jetbrains.kotlin.backend.common.serialization.kotlinLibrary
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.objcinterop.isObjCClass
 import org.jetbrains.kotlin.ir.types.classOrNull
 import org.jetbrains.kotlin.ir.util.isInterface
-import org.jetbrains.kotlin.ir.util.getPackageFragment
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
 import org.jetbrains.kotlin.backend.konan.serialization.SerializedClassHierarchy
+import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
+import org.jetbrains.kotlin.ir.objcinterop.isExternalObjCClass
 
 internal val IrClass.needsInterfaceLookupTable: Boolean
     get() = !isInterface && !isAbstract() && !isObjCClass()
@@ -28,37 +27,31 @@ internal val IrClass.needsInterfaceLookupTable: Boolean
 internal fun IrClass.buildClassHierarchyRecord(context: NativeBackendContext) = SerializedClassHierarchy(
         className = crossModuleName(),
         isInterface = isInterface,
-        superClassName = getSuperClassNotAny()?.crossModuleName(),
+        superClassName = getSuperClassNotAny()
+                ?.takeUnless { it.isExternalObjCClass() }
+                ?.crossModuleName(),
         interfaceNames = superTypes.mapNotNull { it.classOrNull?.owner }
-                .filter { it.isInterface }
+                .filter { it.isInterface && !it.isExternalObjCClass() }
                 .map { it.crossModuleName() },
         interfaceVTableSize = if (isInterface) context.getLayoutBuilder(this).interfaceVTableEntries.size else 0,
         hasInterfaceLookupTable = needsInterfaceLookupTable,
 )
 
 /** The hierarchy piece contributed by [this] element, including the classes declared inside function bodies. */
-internal fun IrElement.buildClassHierarchyRecords(context: NativeBackendContext): List<SerializedClassHierarchy> {
-    val records = mutableMapOf<IrClass, SerializedClassHierarchy>()
+internal fun IrModuleFragment.buildClassHierarchyRecords(context: NativeBackendContext): List<SerializedClassHierarchy> {
+    val records = mutableListOf<SerializedClassHierarchy>()
 
-    fun recordWithSupers(irClass: IrClass) {
-        if (irClass in records) return
-
-        // Don't serialize classes from cached libs - they'll be contributed by the cache compilations.
-        val library = irClass.getPackageFragment().module.kotlinLibrary
-        if (library != null && context.config.cachedLibraries.isLibraryCached(library)) return
-
-        irClass.superClasses.map { it.owner }.forEach(::recordWithSupers)
-        records[irClass] = irClass.buildClassHierarchyRecord(context)
-    }
     acceptVoid(object : IrVisitorVoid() {
         override fun visitElement(element: IrElement) {
             element.acceptChildrenVoid(this)
         }
 
         override fun visitClass(declaration: IrClass) {
-            recordWithSupers(declaration)
+            if (declaration.isExternalObjCClass()) return
+
+            records += declaration.buildClassHierarchyRecord(context)
             super.visitClass(declaration)
         }
     })
-    return records.values.toList()
+    return records
 }
