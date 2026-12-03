@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.PreInstalledNodeJsToolch
 import org.jetbrains.kotlin.gradle.ecosystem.KotlinEcosystemExtension
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsEnvSpec
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsPlugin
+import org.jetbrains.kotlin.gradle.targets.js.npm.NpmExtension
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
 import org.jetbrains.kotlin.test.TestMetadata
@@ -178,9 +179,12 @@ class NodeJsGradlePluginIT : KGPBaseTest() {
                     js { nodejs() }
                     sourceSets.jsMain.dependencies { implementation(npm("is-number", "7.0.0")) }
                 }
+                @Suppress("DEPRECATION")
+                project.extensions.getByType(NpmExtension::class.java).command
+                    .set(project.projectDir.resolve("mocked-bin/npm").absolutePath)
             }
 
-            // `node` from PATH has no bundled npm-cli.js next to it, so `npm` from PATH must be used
+            // `node` from PATH has no bundled npm-cli.js next to it, so `npm` from `legacyPackageManagerEnvironment`
             build(
                 ":kotlinNpmInstall",
                 "-Pkotlin.js.nodeJsToolchainMode=preinstalled",
