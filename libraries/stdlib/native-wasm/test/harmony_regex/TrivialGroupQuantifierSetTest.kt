@@ -11,13 +11,14 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
 class TrivialGroupQuantifierSetTest {
-    private fun assertGroupValues(regex: Regex, input: String, vararg groups: Pair<Int, String>) {
+    private fun assertGroupValues(regex: Regex, input: String, vararg groupValues: String) {
         val match = regex.matchEntire(input)
-        assertNotNull(match, "Failed to match $input")
-        for ([idx, value] in groups) {
+        assertNotNull(match, "Failed to match $input against ${regex.pattern}")
+        assertEquals(groupValues.size, match.groupValues.size)
+        for ([idx, value] in groupValues.withIndex()) {
             @OptIn(ExperimentalKotlinTestApi::class)
             assertEquals(value, match.groupValues[idx]) {
-                "Given the input \"$input\", group $idx's value should be \"$value\""
+                "Given the input \"$input\" and regex ${regex.pattern}, group $idx's value should be \"$value\""
             }
         }
     }
@@ -25,25 +26,25 @@ class TrivialGroupQuantifierSetTest {
     @Test
     fun kt92049() {
         val regex = Regex("(a)?a")
-        assertGroupValues(regex, "a", 1 to "")
+        assertGroupValues(regex, "a", "a", "")
     }
 
     @Test
     fun testRollback() {
-        assertGroupValues(Regex("([abc])*bc"), "abc", 1 to "a")
-        assertGroupValues(Regex("(([ab])*)+(bbb)"), "aabbb", 2 to "a", 3 to "bbb")
-        assertGroupValues(Regex("(([ab]){2})+(bbb)"), "aabbb", 2 to "a", 3 to "bbb")
+        assertGroupValues(Regex("([abc])*bc"), "abc", "abc", "a")
+        assertGroupValues(Regex("(([ab])*)+(bbb)"), "aabbb", "aabbb", "", "a", "bbb")
+        assertGroupValues(Regex("(([ab]){2})+(bbb)"), "aabbb", "aabbb", "aa", "a", "bbb")
     }
 
     @Test
     fun testCapture() {
         val regex = Regex("([abc])*d")
-        assertGroupValues(regex, "cbaabcbd", 1 to "b")
+        assertGroupValues(regex, "cbaabcbd", "cbaabcbd", "b")
     }
 
     @Test
     fun testBoundedGroups() {
         val regex = Regex("([abc]){2,}(aa)")
-        assertGroupValues(regex, "baaa", 1 to "a", 2 to "aa")
+        assertGroupValues(regex, "baaa", "baaa", "a", "aa")
     }
 }

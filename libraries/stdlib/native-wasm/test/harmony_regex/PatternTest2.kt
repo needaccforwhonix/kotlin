@@ -174,9 +174,8 @@ class PatternTest2 {
     @Test fun testRecursiveQuantifiedGroupsRollback() {
         val re = Regex("((([ab])){2})+(bbb)")
         val result = assertNotNull(re.matchEntire("aabbb"))
-        println(result.groupValues)
-        assertEquals("a", result.groupValues[3])
-        assertEquals("bbb", result.groupValues[4])
+
+        assertEquals(listOf("aabbb", "aa", "a", "a", "bbb"), result.groupValues)
     }
 
     @Test fun testReplace() {
